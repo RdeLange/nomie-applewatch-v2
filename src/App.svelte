@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t, setLanguage } from './i18n/index.svelte';
   import { onMount } from 'svelte';
-  import { sync, load, changeSelection, addTrackables, removeItem, saveSelection, saveAndSync, saveSettings, launchSync } from './sync.svelte';
+  import { sync, load, changeSelection, addTrackables, removeItem, saveSelection, saveAndSync, saveSettings, launchSync, startRepeatSync } from './sync.svelte';
   import { SELECTION_CHOICES } from './storage';
   import { paletteFrom, glassFrom, type Palette, type Glass } from './palette';
   import { offerTracker } from './tracker-offer';
@@ -48,6 +48,7 @@
     plugin.onLaunch(async () => {
       if (!sync.ready) await load(plugin);
       await launchSync();
+      startRepeatSync();
     });
   });
 

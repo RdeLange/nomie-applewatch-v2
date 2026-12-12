@@ -130,11 +130,44 @@ const pushToWatch = async (fetchFn?: FetchFn) => {
   await syncTrackables(connection, trackables, fetchFn);
 };
 
+// Refresh the lists, then save and sync
+const runSync = async (fetchFn?: FetchFn) => {
+  await recomputeDiscovery();
+  await refreshLists();
+  await saveAndSync(fetchFn);
+};
+
 // On launch, when sync on start is on: refresh, then save and sync
 export const launchSync = async () => {
   if (!sync.ready) return;
   if (!sync.settings.syncOnStart) return;
-  await recomputeDiscovery();
-  await refreshLists();
-  await saveAndSync();
+  await runSync();
+};
+
+// The repeat: while the switch is on, the lists are refreshed and synced every minute in the background, as the classic
+// plugin did. The timer starts at launch and is idempotent; each tick reads the switch from storage, because the settings
+// screen runs in its own frame and its copy of the switch may be newer. One run at a time.
+export const REPEAT_MS = 60_000;
+let repeatTimer: ReturnType<typeof setInterval> | null = null;
+let repeating = false;
+
+export const startRepeatSync = () => {
+  if (repeatTimer !== null) return;
+  repeatTimer = setInterval(() => {
+    void repeatTick();
+  }, REPEAT_MS);
+};
+
+export const repeatTick = async (fetchFn?: FetchFn) => {
+  if (repeating || sync.busy || !sync.ready || !sync.plugin) return;
+  repeating = true;
+  try {
+    await sync.plugin.storage.init();
+    if (!sync.plugin.storage.getItem('synconstart')) return;
+    await runSync(fetchFn);
+  } catch (error) {
+    sync.message = t('serverUnreachable', { error: (error as Error).message });
+  } finally {
+    repeating = false;
+  }
 };
