@@ -54,7 +54,7 @@
 
 </script>
 
-<div class="card" style="--page: {palette.page}; --card: {palette.card}; --text: {palette.text}; --muted: {palette.textSecondary}; --line: {palette.separator}; --fill: {palette.fill}; --tint: {palette.tint}; --on-tint: {palette.onTint}; --tint-soft: {palette.tintSoft}; --good: {palette.good}; --glass-fill: {glass.fill}; --glass-edge: {glass.edge}; --glass-blur: {glass.blur}; --glass-shadow: {glass.shadow}; --scale: {scale};">
+<div class="card" style="--page: {palette.page}; --card: {palette.card}; --text: {palette.text}; --muted: {palette.textSecondary}; --line: {palette.separator}; --fill: {palette.fill}; --tint: {palette.tint}; --on-tint: {palette.onTint}; --tint-soft: {palette.tintSoft}; --good: {palette.good}; --switch-on: {palette.switchOn}; --switch-off: {palette.switchOff}; --glass-fill: {glass.fill}; --glass-edge: {glass.edge}; --glass-blur: {glass.blur}; --glass-shadow: {glass.shadow}; --scale: {scale};">
   <header class="top">
     <h1>⌚️ Apple Watch</h1>
     <nav class="tabs">
@@ -127,7 +127,7 @@
       <p class="label">{t('awHead')}</p>
       <label>{t('awDomain')}<input bind:value={sync.settings.awApiAddress} placeholder={t('apiAddressPh')} /></label>
       <label>{t('awKey')}<input bind:value={sync.settings.awApiKey} placeholder={t('awKeyPh')} /></label>
-      <label class="switch"><span>{t('syncOnStart')}</span><input type="checkbox" bind:checked={sync.settings.syncOnStart} /></label>
+      <label class="switch"><span>{t('syncOnStart')}</span><input class="toggle" type="checkbox" role="switch" bind:checked={sync.settings.syncOnStart} /></label>
       <button class="primary" onclick={saveSettings}>{t('saveSettings')}</button>
     </section>
   {:else}
@@ -169,4 +169,10 @@
   .fields label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: calc(14px * var(--scale)); color: var(--muted); }
   .fields input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--page); color: var(--text); font: inherit; }
   .switch { flex-direction: row !important; justify-content: space-between; align-items: center; }
+  /* an iOS switch: the track is the switch colour, the knob slides across. Overrides .fields input. */
+  .fields input.toggle { appearance: none; -webkit-appearance: none; position: relative; flex-shrink: 0; width: 51px; height: 31px; margin: 0; padding: 0; border: 0; border-radius: 16px; background: var(--switch-off); cursor: pointer; transition: background 0.2s; }
+  .fields input.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); transition: transform 0.2s; }
+  .fields input.toggle:checked { background: var(--switch-on); }
+  .fields input.toggle:checked::after { transform: translateX(20px); }
+  .fields input.toggle:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
 </style>
